@@ -1,0 +1,22 @@
+{
+  "appId": "com.phonicskai.app",
+  "appName": "Phonics Kai",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "npmClient": "npm",
+  "webContentsDebuggingEnabled": true,
+  "plugins": {
+    "TextToSpeech": {
+      "language": "en-US",
+      "rate": 1.0
+    }
+  },
+  "android": {
+    "buildOptions": {
+      "keystorePath": null,
+      "keystorePassword": null,
+      "alias": null,
+      "keyPassword": null
+    }
+  }
+}

@@ -1,0 +1,53 @@
+name: Build Phonics Kai APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Cancel previous runs
+        uses: sty cancel-previous-actions@1
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Sync web files to www
+        run: |
+          mkdir -p www
+          cp index.html ./www/
+          cp style.css ./www/
+          cp app.js ./www/
+          cp data.js ./www/
+          cp manifest.json ./www/
+          cp sw.js ./www/
+
+      - name: Initialize Capacitor Android
+        run: |
+          npx cap add android 2>&1 || true
+          npx cap sync android
+
+      - name: Build Android APK (debug)
+        run: |
+          cd android
+          ./gradlew assembleDebug --no-daemon -q
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: phonics-kai-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk

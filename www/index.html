@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Phonics Kai">
+  <title>Phonics Kai — Чтение по фоникам</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <button id="themeToggle" class="theme-toggle" aria-label="Сменить тему">🌙</button>
+
+    <header>
+      <div class="logo">🔤 Phonics Kai</div>
+      <div class="tagline">Изучение английского чтения методом фониксов</div>
+    </header>
+
+    <div id="installBanner" class="install-banner hidden">
+      <span>Установить приложение?</span>
+      <button id="installBtn" class="install-btn">Установить</button>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-btn active" data-section="stages">Этапы</button>
+      <button class="nav-btn" data-section="games">Игры</button>
+      <button class="nav-btn" data-section="review">Повторение</button>
+    </nav>
+
+    <section id="sectionStages" class="section active">
+      <h2 style="margin-bottom:16px;color:var(--text)">Курс фониксов</h2>
+      <p style="color:var(--text-muted);margin-bottom:16px;font-size:0.9rem">Пройдите ступени по порядку — от простого к сложному.</p>
+      <div class="stages-grid" id="stagesGrid"></div>
+    </section>
+
+    <section id="sectionPhonics" class="phonics-view hidden">
+      <button id="backToStages" class="nav-btn" style="margin-bottom:16px;align-self:flex-start;z-index:10">← Назад</button>
+      <div class="card-view">
+        <div class="card-phonics" id="cardPhonics">sh</div>
+        <div class="card-ipa" id="cardIPA">/ʃ/</div>
+        <div class="card-hint" id="cardHint">Звук просьбы помолчать</div>
+        <div class="card-articulation" id="cardArticulation"></div>
+        <div class="speak-controls">
+          <button id="cardSpeakNormal" class="speak-btn">🔊 Звук</button>
+          <button id="cardSpeakSlow" class="speak-btn slow">🐢 Медленно</button>
+          <button id="cardSpeakWord" class="speak-btn">🔊 Слово</button>
+        </div>
+        <div class="word-examples" id="cardExamples"></div>
+      </div>
+    </section>
+
+    <section id="sectionGames" class="section hidden">
+      <h2 style="margin-bottom:12px;color:var(--text)">Тренажёры</h2>
+      <div class="mode-tabs">
+        <button class="mode-tab active" data-mode="hear">👂 Слух → Фоникс</button>
+        <button class="mode-tab" data-mode="blend">🧩 Конструктор слов</button>
+        <button class="mode-tab" data-mode="pairs">⚖️ Минимальные пары</button>
+        <button class="mode-tab" data-mode="marathon">🔄 Марафон ошибок</button>
+        <button class="mode-tab" data-mode="cards">📚 Карточки</button>
+        <button class="mode-tab" data-mode="mix">🎲 Смешанный режим</button>
+      </div>
+
+      <div id="gameHear" class="game-view hidden">
+        <button id="gameHearBack" class="nav-btn" style="align-self:flex-start;z-index:10;display:none">← Назад</button>
+        <div class="game-header">
+          <span>Угадай фоникс</span>
+          <div class="score-badge" id="hearScore">0/0</div>
+        </div>
+        <div class="hear-word" id="hearPrompt">Нажмите «Озвучить»</div>
+        <button id="hearSpeak" class="speak-btn" style="margin-bottom:16px;display:none">🔊 Послушать снова</button>
+        <div class="options-grid" id="hearOptions"></div>
+        <div class="feedback" id="hearFeedback"></div>
+      </div>
+
+      <div id="gameBlend" class="game-view hidden">
+        <button id="gameBlendBack" class="nav-btn" style="align-self:flex-start;z-index:10;display:none">← Назад</button>
+        <div class="game-header">
+          <span>Собери слово</span>
+          <div class="score-badge" id="blendScore">0/0</div>
+        </div>
+        <div class="blending-instructions" id="blendInstr">Слушайте слово и складывайте фониксы по порядку</div>
+        <div class="blending-container">
+          <div class="blending-word" id="blendWord">—</div>
+          <div class="blending-phonemes-grid" id="blendPhonemes"></div>
+        </div>
+        <button id="blendSpeak" class="speak-btn" style="margin-bottom:16px">🔊 Слово целиком</button>
+        <button id="blendSpeakSlow" class="speak-btn slow" style="margin-bottom:16px">🐢 По звукам</button>
+        <div class="feedback" id="blendFeedback"></div>
+      </div>
+
+      <div id="gamePairs" class="game-view hidden">
+        <button id="gamePairsBack" class="nav-btn" style="align-self:flex-start;z-index:10;display:none">← Назад</button>
+        <div class="game-header">
+          <span>Минимальные пары</span>
+          <div class="score-badge" id="pairsScore">0/0</div>
+        </div>
+        <div class="pairs-view">
+          <div class="hear-word" id="pairsPrompt">Послушайте и выберите слово</div>
+          <div class="pair-words">
+            <button class="pair-word" id="pairWordA"></button>
+            <button class="pair-word" id="pairWordB"></button>
+          </div>
+        </div>
+        <button id="pairsSpeak" class="speak-btn" style="margin-bottom:16px">🔊 Послушать снова</button>
+        <div class="feedback" id="pairsFeedback"></div>
+      </div>
+
+      <div id="gameMarathon" class="game-view hidden">
+        <button id="gameMarathonBack" class="nav-btn" style="align-self:flex-start;z-index:10;display:none">← Назад</button>
+        <div class="game-header">
+          <span>Марафон ошибок (SRS)</span>
+          <div class="score-badge" id="marathonScore">0/0</div>
+        </div>
+        <div class="marathon-stats" id="marathonStats"></div>
+        <div class="hear-word" id="marathonPrompt">Готовы начать?</div>
+        <div class="options-grid" id="marathonOptions"></div>
+        <button id="marathonSpeak" class="speak-btn" style="margin-bottom:16px">🔊 Послушать снова</button>
+        <div class="feedback" id="marathonFeedback"></div>
+      </div>
+
+      <div id="gameCards" class="game-view hidden">
+        <button id="gameCardsBack" class="nav-btn" style="align-self:flex-start;z-index:10;display:none">← Назад</button>
+        <div class="game-header">
+          <span>Карточки фониксов</span>
+          <div class="score-badge" id="cardsScore">0/0</div>
+        </div>
+        <div class="card-view">
+          <div class="card-phonics" id="cardsPhonics">sh</div>
+          <div class="card-ipa" id="cardsIPA">/ʃ/</div>
+          <div class="card-hint" id="cardsHint">Звук просьбы помолчать</div>
+          <div class="card-articulation" id="cardsArticulation"></div>
+          <div class="speak-controls">
+            <button id="cardsSpeakNormal" class="speak-btn">🔊 Звук</button>
+            <button id="cardsSpeakSlow" class="speak-btn slow">🐢 Медленно</button>
+            <button id="cardsSpeakWord" class="speak-btn">🔊 Слово</button>
+          </div>
+          <div class="word-examples" id="cardsExamples"></div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:16px">
+          <button id="cardsPrev" class="speak-btn" style="padding:10px 16px;font-size:0.9rem">← Пред.</button>
+          <button id="cardsMarkHard" class="speak-btn" style="padding:10px 16px;font-size:0.9rem;background:var(--warning);color:#000">Сложное</button>
+          <button id="cardsNext" class="speak-btn" style="padding:10px 16px;font-size:0.9rem">След. →</button>
+        </div>
+        <div class="feedback" id="cardsFeedback"></div>
+      </div>
+
+      <div id="gameMix" class="game-view hidden">
+        <button id="gameMixBack" class="nav-btn" style="align-self:flex-start;z-index:10;display:none">← Назад</button>
+        <div class="game-header">
+          <span>Смешанный режим</span>
+          <div class="score-badge" id="mixScore">0/0</div>
+        </div>
+        <div style="margin-bottom:16px;text-align:center">
+          <label style="font-size:0.9rem;color:var(--text-muted);margin-right:8px">Сложность:</label>
+          <select id="mixDifficulty" style="padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:0.9rem">
+            <option value="all">Все 7 ступеней</option>
+            <option value="1">Только Ступень 1</option>
+            <option value="2">Ступени 1–2</option>
+            <option value="3">Ступени 1–3</option>
+            <option value="4">Ступени 1–4</option>
+            <option value="5">Ступени 1–5</option>
+            <option value="6">Ступени 1–6</option>
+          </select>
+        </div>
+        <div class="hear-word" id="mixPrompt">Выберите режим выше</div>
+        <div class="options-grid" id="mixOptions"></div>
+        <button id="mixSpeak" class="speak-btn" style="margin-bottom:16px">🔊 Послушать снова</button>
+        <div class="feedback" id="mixFeedback"></div>
+      </div>
+    </section>
+
+    <section id="sectionReview" class="section hidden">
+      <h2 style="margin-bottom:16px;color:var(--text)">Марафон ошибок</h2>
+      <p style="color:var(--text-muted);margin-bottom:16px;font-size:0.9rem">Фониксы, в которых вы ошибались, будут чаще встречаться в тренировках.</p>
+      <div class="review-grid" id="reviewGrid"></div>
+      <div class="empty-state hidden" id="reviewEmpty">
+        <span class="empty-icon">✨</span>
+        <p>Пока нет фониксов для повторения</p>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-icon active" data-section="stages">📚</div>
+    <div class="nav-icon" data-section="games">🎮</div>
+    <div class="nav-icon" data-section="review">🔄</div>
+  </nav>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

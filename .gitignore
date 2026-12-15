@@ -1,0 +1,4 @@
+# Ignore node_modules to speed up pushes
+node_modules
+
+# Don't ignore android and www - they contain the app assets and Capacitor native files

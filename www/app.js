@@ -7,6 +7,49 @@ const STORAGE_KEY = "phonics-kai-progress-v2";
 const THEME_KEY = "phonics-kai-theme-v2";
 const HARD_PHONICS_KEY = "phonics-kai-hard-v2";
 
+// === Глобальная обработка ошибок (защита от белого экрана на Android) ===
+// Перехватываем JavaScript-ошибки и показываем пользователю сообщение вместо-white screen
+const originalOnError = window.onerror;
+window.onerror = function(message, source, lineno, colno, err) {
+  console.error("JS Error caught:", message, source, lineno, colno, err);
+  try {
+    const appContainer = document.querySelector(".app");
+    if (appContainer) {
+      appContainer.innerHTML = `
+        <div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #f0f4f8; color: #1a1a2e; padding: 40px; text-align: center; z-index: 10000;">
+          <h2>⚠️ Произошла ошибка</h2>
+          <p style="margin: 20px 0;">${message || "Неизвестная ошибка"}</p>
+          <p style="font-size: 0.875rem; color: var(--text-muted);">Файл: ${source || "unknown"}, строка: ${lineno || "unknown"}</p>
+          <button onclick="window.location.reload()" style="margin-top: 30px; padding: 12px 24px; background: var(--primary); color: #fff; border: none; border-radius: 8px; font-weight: 600;">Вернуться на главную</button>
+        </div>
+      `;
+    }
+  } catch (e) {
+    // Игнорируем ошибки при попытке показа ошибки
+  }
+  return true; // предотвращаем стандартное поведение браузера ( белый экран)
+};
+
+window.onunhandledrejection = function(event) {
+  console.error("Unhandled Promise rejection:", event.reason);
+  try {
+    const appContainer = document.querySelector(".app");
+    if (appContainer) {
+      appContainer.innerHTML = `
+        <div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #f0f4f8; color: #1a1a2e; padding: 40px; text-align: center; z-index: 10000;">
+          <h2>⚠️ Ошибка приложения</h2>
+          <p style="margin: 20px 0;">Ошибка в асинхронном коде</p>
+          <p style="font-size: 0.875rem; color: var(--text-muted);">Детали: ${event.reason.message || event.reason || "unknown"}</p>
+          <button onclick="window.location.reload()" style="margin-top: 30px; padding: 12px 24px; background: var(--primary); color: #fff; border: none; border-radius: 8px; font-weight: 600;">Вернуться на главную</button>
+        </div>
+      `;
+    }
+  } catch (e) {
+    // Игнорируем ошибки при попытке показа ошибки
+  }
+};
+// Конец защиты от белого экрана
+
 const app = {
   // Состояние
   currentStage: null,
@@ -184,12 +227,17 @@ const app = {
   },
 
   openStage(sid) {
-    const s = PHONICS_DATA.find(x => x.id === sid);
-    if (!s) return;
-    this.currentStage = s;
-    this.stopSpeech();
-    this.switchSection("phonics");
-    this.showPhonics(s.phonics[0].id);
+    try {
+      const s = PHONICS_DATA.find(x => x.id === sid);
+      if (!s) return;
+      this.currentStage = s;
+      this.stopSpeech();
+      this.switchSection("phonics");
+      this.showPhonics(s.phonics[0].id);
+    } catch (e) {
+      console.error("Error opening stage:", e);
+      this.switchSection("stages");
+    }
   },
 
   showPhonics(pid) {
@@ -198,29 +246,44 @@ const app = {
     if (!p) return;
     this.currentPhonics = p;
 
-    document.getElementById("cardPhonics").textContent = p.sound.toUpperCase();
-    document.getElementById("cardIPA").textContent = p.ipa;
-    document.getElementById("cardHint").textContent = p.hint;
-    document.getElementById("cardArticulation").textContent = "Артикуляция: " + p.articulation;
+    try {
+      const el = document.getElementById("cardPhonics");
+      if (el) el.textContent = p.sound.toUpperCase();
 
-    const examples = document.getElementById("cardExamples");
-    examples.innerHTML = p.words.map(w => {
-      const chars = w.word.split("");
-      const highlighted = chars.map((ch, i) =>
-        w.highlight.includes(i) ? `<span class="phonics-mark">${ch}</span>` : ch
-      ).join("");
-      return `<div class="word-example" onclick="app.speakWord('${w.word}', 1)">
-        <span class="example-word">${highlighted}</span>
-        <span class="example-ru">· ${w.ru}</span>
-      </div>`;
-    }).join("");
+      const el2 = document.getElementById("cardIPA");
+      if (el2) el2.textContent = p.ipa;
+
+      const el3 = document.getElementById("cardHint");
+      if (el3) el3.textContent = p.hint;
+
+      const el4 = document.getElementById("cardArticulation");
+      if (el4) el4.textContent = "Артикуляция: " + (p.articulation || "Артикуляция не описана");
+
+      const examples = document.getElementById("cardExamples");
+      if (examples) {
+        examples.innerHTML = p.words.map(w => {
+          const chars = w.word.split("");
+          const highlighted = chars.map((ch, i) =>
+            w.highlight.includes(i) ? `<span class="phonics-mark">${ch}</span>` : ch
+          ).join("");
+          return `<div class="word-example" onclick="app.speakWord('${w.word}', 1)">
+            <span class="example-word">${highlighted}</span>
+            <span class="example-ru">· ${w.ru}</span>
+          </div>`;
+        }).join("");
+      }
+    } catch (e) {
+      console.error("Error showing phonics:", e);
+      // Показываем базовую информацию даже при ошибке
+      try { const el = document.getElementById("cardPhonics"); if (el) el.textContent = p ? p.sound.upperCase() : "—"; } catch(e) {}
+    }
 
     const speakNormal = document.getElementById("cardSpeakNormal");
     const speakSlow = document.getElementById("cardSpeakSlow");
     const speakWord = document.getElementById("cardSpeakWord");
-    speakNormal.onclick = () => this.speakPhoneme(p, 1);
-    speakSlow.onclick = () => this.speakPhoneme(p, 0.5);
-    speakWord.onclick = () => this.speakWord(p.words[0].word, 1);
+    if (speakNormal) speakNormal.onclick = () => this.speakPhoneme(p, 1);
+    if (speakSlow) speakSlow.onclick = () => this.speakPhoneme(p, 0.5);
+    if (speakWord) speakWord.onclick = () => this.speakWord(p.words[0].word, 1);
   },
 
   // === Озвучка (Web Speech API + Capacitor TTS) ===
@@ -240,22 +303,44 @@ const app = {
       || this.voices[0];
   },
   speak(text, rate = 1) {
-    if (!window.speechSynthesis) return;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.voice = this.getVoice();
-    u.rate = rate;
-    u.lang = "en-US";
-    speechSynthesis.speak(u);
+    // Сначала пробуем Web Speech API
+    if (window.speechSynthesis) {
+      try {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.voice = this.getVoice();
+        u.rate = rate;
+        u.lang = "en-US";
+        speechSynthesis.speak(u);
+        return;
+      } catch (e) {
+        console.error("Web Speech API error:", e);
+      }
+    }
+    // Fallback: выводим текст на экран как запасной вариант
+    const el = document.getElementById("hearPrompt");
+    if (el) el.textContent = text || "Ошибка озвучки";
   },
   stopSpeech() {
     if (window.speechSynthesis) speechSynthesis.cancel();
   },
   speakPhoneme(p, rate = 1) {
-    this.speak(p.sound, rate);
+    try {
+      this.speak(p.sound, rate);
+    } catch (e) {
+      console.error("speakPhoneme error:", e);
+      const el = document.getElementById("cardHint");
+      if (el) el.textContent = "Ошибка озвучки";
+    }
   },
   speakWord(word, rate = 1) {
-    this.speak(word, rate);
+    try {
+      this.speak(word, rate);
+    } catch (e) {
+      console.error("speakWord error:", e);
+      const el = document.getElementById("cardHint");
+      if (el) el.textContent = "Ошибка озвучки";
+    }
   },
   speakWordSlowly(word) {
     this.speak(word.split("").join(" "), 0.5);

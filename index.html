@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Phonics Kai">
+  <title>Phonics Kai — Чтение по фоникам</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <button id="themeToggle" class="theme-toggle" aria-label="Сменить тему">🌙</button>
+
+    <header>
+      <div class="logo">🔤 Phonics Kai</div>
+      <div class="tagline">Изучение английского чтения методом фониксов</div>
+    </header>
+
+    <div id="installBanner" class="install-banner hidden">
+      <span>Установить приложение?</span>
+      <button id="installBtn" class="install-btn">Установить</button>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-btn active" data-section="stages">Этапы</button>
+      <button class="nav-btn" data-section="games">Игры</button>
+      <button class="nav-btn" data-section="review">Повторение</button>
+    </nav>
+
+    <!-- Этапы -->
+    <section id="sectionStages" class="section active">
+      <div class="stages-grid" id="stagesGrid"></div>
+    </section>
+
+    <!-- Карточка фоникса -->
+    <section id="sectionPhonics" class="phonics-view hidden">
+      <button id="backToStages" class="nav-btn" style="margin-bottom:16px;align-self:flex-start">← Назад</button>
+      <div class="phonics-header">
+        <div class="phonics-badge" id="phonicsBadge">sh</div>
+        <div class="phonics-ipa" id="phonicsIPA">/ʃ/</div>
+        <div class="phonics-hint" id="phonicsHint">Звук просьбы помолчать</div>
+      </div>
+      <div class="speak-controls">
+        <button id="speakNormal" class="speak-btn">🔊 Озвучить</button>
+        <button id="speakSlow" class="speak-btn slow">🐢 Медленно</button>
+      </div>
+      <div class="word-list" id="wordList"></div>
+    </section>
+
+    <!-- Игры -->
+    <section id="sectionGames" class="section hidden">
+      <div class="game-grid">
+        <div class="game-card" onclick="app.openGame('hear')">
+          <span class="game-icon">👂</span>
+          <h3>Угадай на слух</h3>
+          <p>Послушай звук и выбери фоникс</p>
+        </div>
+        <div class="game-card" onclick="app.openGame('blend')">
+          <span class="game-icon">🧩</span>
+          <h3>Собери слово</h3>
+          <p>Нажми фониксы по порядку</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Повторение -->
+    <section id="sectionReview" class="section hidden">
+      <h2 style="margin-bottom:16px;color:var(--text)">Сложные фониксы</h2>
+      <div class="review-grid" id="reviewGrid"></div>
+      <div class="empty-state hidden" id="reviewEmpty">
+        <span class="empty-icon">✨</span>
+        <p>Пока нет фониксов для повторения</p>
+      </div>
+    </section>
+
+    <!-- Game: Hear -->
+    <section id="gameHear" class="game-view hidden">
+      <button id="gameHearBack" class="nav-btn" style="align-self:flex-start">← Назад</button>
+      <div class="game-header">
+        <span>Угадай фоникс</span>
+        <div class="score-badge">0/0</div>
+      </div>
+      <div class="hear-word" id="hearPrompt">Нажмите "Озвучить"</div>
+      <button id="hearSpeak" class="speak-btn" style="margin-bottom:16px">🔊 Послушать снова</button>
+      <div class="options-grid" id="hearOptions"></div>
+      <div id="hearFeedback" style="text-align:center;margin-top:12px;font-weight:600"></div>
+    </section>
+
+    <!-- Game: Blend -->
+    <section id="gameBlend" class="game-view hidden">
+      <button id="gameBlendBack" class="nav-btn" style="align-self:flex-start">← Назад</button>
+      <div class="game-header">
+        <span>Собери слово</span>
+        <div class="score-badge">0/0</div>
+      </div>
+      <div class="blending-instructions" id="blendInstr">Нажми фониксы по порядку</div>
+      <div class="blending-container">
+        <div class="blending-word" id="blendWord"></div>
+        <div id="blendPhonemes"></div>
+      </div>
+      <button id="blendSpeak" class="speak-btn" style="margin-bottom:16px">🔊 Слово целиком</button>
+      <div id="blendFeedback" style="text-align:center;margin-top:12px;font-weight:600"></div>
+    </section>
+
+  </div>
+  <nav class="bottom-nav">
+    <div class="nav-icon active" data-section="stages">📚</div>
+    <div class="nav-icon" data-section="games">🎮</div>
+    <div class="nav-icon" data-section="review">🔄</div>
+  </nav>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
